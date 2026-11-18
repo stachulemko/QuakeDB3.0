@@ -11,7 +11,8 @@
  *   3-level bitmap (dynamic)  - fast lookup of a non-empty bucket
  *   hash map        - key int32_t -> node index in the arena
  *
- * BqManager - keeps a separate bq_t per table with a configurable buffer size.
+ * BqManager - keeps a separate bq_t per table with a configurable buffer size. It is used to keep track of the number of dead tuples per block in each table, which is useful for vacuuming.
+ * It is very usefull in case where there is small amounth of updates.
  */
 #ifndef BQ_H
 #define BQ_H

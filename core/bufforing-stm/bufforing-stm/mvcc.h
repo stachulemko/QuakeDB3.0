@@ -5,6 +5,7 @@
 #include <stdlib.h>
 
 #include "../../memory-mgmt/memory-mgmt/config.h"
+#include "../../xid32Recycler/xid32Recycler.h"
 
 #define MAX_TRANSACTIONS 256
 
@@ -49,6 +50,14 @@ static inline int32_t getAndIcrement(MVCC *mvcc) {
 static inline void incrementTxnCounter(MVCC *mvcc) {
     mvcc->txn_counter++;
 }
+
+// increment together with addXid: xid -> next recycler counter value
+static inline int32_t getAndIcrementXid(MVCC *mvcc, struct xid32Recycler *recycler, FlatMapBuffered *fm) {
+    addXid(mvcc->txn_counter, recycler->counter++, fm);
+    return mvcc->txn_counter++;
+}
+
+
 
 
 

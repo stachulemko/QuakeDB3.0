@@ -41,4 +41,10 @@
 #define timeExceedTransaction 100 // when transaction are blocked time to whait to exceed
 
 #define pathToIndexOfRecycledTransactionFile "/home/stas/dev/QuakeDB3.0B/core"
+
+#define numberOfAccounts 2000
+
+#define numberOfConnectedClients 100
+
+#define maxOperations 1000
 #endif

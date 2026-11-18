@@ -50,7 +50,6 @@ static inline void mvcc_set_txn_status(MVCC *mvcc, int32_t xid, int8_t status) {
     }
 }
 
-
 void beginTransaction(MVCC *mvcc,Transaction *transaction) {
     mvcc_flush_if_full(mvcc);
     transaction->xid = getTxnId(mvcc);
