@@ -73,7 +73,10 @@ typedef enum {
 
     // READ COMMITTED: the blocking transaction committed. The scan moves to the newest
     // version of the row, re-checks WHERE on it and updates that version.
-    ACTION_RE_EVALUATE_NEW_VERSION
+    ACTION_RE_EVALUATE_NEW_VERSION,
+
+    // UPDATE without a transaction: it has no xid to write into t_xmax / t_xmin
+    ACTION_ERROR_NO_TRANSACTION
 } Action;
 
 
@@ -749,6 +752,21 @@ static inline BtreeBlocksResult sql_resolveBlocks(SqlExecutor *se) {
  */
 Action sql_fullScan(SqlExecutor *se, ResultTuple *result, Buffors *buffors,
                     FSMCache *c, FSMMapAll *fsmMapAll, MVCC *mvcc, MVCCBuffor *mvccBuffor) {
+    /* no transaction (SELECT without BEGIN): read with a snapshot of the newest xid */
+    Transaction snapshot;
+    int8_t ownSnapshot = (se->transaction == NULL);
+    if (ownSnapshot) {
+        if (se->update || mvcc == NULL) {
+            LOG_ERROR("sql_fullScan: UPDATE needs a transaction\n");
+            se->action = ACTION_ERROR_NO_TRANSACTION;
+            return se->action;
+        }
+        snapshot.xid = getTxnId(mvcc) - 1;
+        snapshot.isolation_level = VIEW_MODE;
+        snapshot.startTime = 0;
+        se->transaction = &snapshot;
+    }
+
     int8_t  resuming   = (se->action == ACTION_WAIT);
     int32_t startBlock = resuming ? se->blockIdOfLastTransaction : -1;
     int32_t startIdx   = resuming ? se->posInBlock : 0;
@@ -807,6 +825,7 @@ Action sql_fullScan(SqlExecutor *se, ResultTuple *result, Buffors *buffors,
         LOG_ERROR("could not serialize access due to concurrent update\n");
     }
     se->action = action;
+    if (ownSnapshot) se->transaction = NULL;   // snapshot is local, do not leave a dangling pointer
     return action;
 }
 

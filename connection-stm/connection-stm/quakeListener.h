@@ -1,0 +1,8 @@
+//
+// Created by stas on 17.11.2026.
+//
+
+#ifndef QUAKEDB3_0_QUAKELISTENER_H
+#define QUAKEDB3_0_QUAKELISTENER_H
+
+#endif //QUAKEDB3_0_QUAKELISTENER_H
