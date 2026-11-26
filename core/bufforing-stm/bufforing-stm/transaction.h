@@ -7,6 +7,7 @@
 
 #include "mvccBuffor.h"
 #include "../../memory-mgmt/memory-mgmt/timeFunction.h"
+#include "../../memory-mgmt/memory-mgmt/log.h"
 
 #define TXN_ACTIVE 0
 #define TXN_COMMITED 1
@@ -16,6 +17,9 @@
 
 #define ISOLATION_REPEATABLE_READ 1
 #define ISOLATION_READ_COMMITTED  2
+
+
+#define TXN_NONE_XID (-1)
 
 typedef struct {
     int32_t xid;
@@ -51,6 +55,10 @@ static inline void mvcc_set_txn_status(MVCC *mvcc, int32_t xid, int8_t status) {
 }
 
 void beginTransaction(MVCC *mvcc,Transaction *transaction) {
+    if (mvcc == NULL || transaction == NULL) {
+        LOG_ERROR("beginTransaction: mvcc or transaction is NULL\n");
+        return;
+    }
     mvcc_flush_if_full(mvcc);
     transaction->xid = getTxnId(mvcc);
     transaction->isolation_level = VIEW_MODE;
@@ -58,6 +66,10 @@ void beginTransaction(MVCC *mvcc,Transaction *transaction) {
 }
 
 void beginTransactionWithIsolation(MVCC *mvcc, Transaction *transaction, int8_t isolation_level) {
+    if (mvcc == NULL || transaction == NULL) {
+        LOG_ERROR("beginTransactionWithIsolation: mvcc or transaction is NULL\n");
+        return;
+    }
     mvcc_flush_if_full(mvcc);
     transaction->xid = getTxnId(mvcc);
     transaction->isolation_level = isolation_level;
@@ -65,10 +77,18 @@ void beginTransactionWithIsolation(MVCC *mvcc, Transaction *transaction, int8_t 
 }
 
 void abortTransaction(MVCC *mvcc,Transaction *transaction) {
+    if (mvcc == NULL || transaction == NULL) {
+        LOG_ERROR("abortTransaction: mvcc or transaction is NULL\n");
+        return;
+    }
     mvcc_set_txn_status(mvcc, transaction->xid, TXN_ABORTED);
 }
 
 void commitTransaction(MVCC *mvcc, Transaction *transaction) {
+    if (mvcc == NULL || transaction == NULL) {
+        LOG_ERROR("commitTransaction: mvcc or transaction is NULL\n");
+        return;
+    }
     mvcc_set_txn_status(mvcc, transaction->xid, TXN_COMMITED);
 }
 

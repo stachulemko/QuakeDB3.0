@@ -621,14 +621,16 @@ static void test_chain_mixed_updated_and_original(void **state) {
 }
 
 /* =========================================================================
- * No transaction (se->transaction == NULL)
+ * No transaction (se->transaction->xid == TXN_NONE_XID)
  *   SELECT reads with a snapshot of the newest xid (txn_counter - 1),
- *   UPDATE is rejected with ACTION_ERROR_NO_TRANSACTION
+ *   UPDATE is rejected with ACTION_ERROR_NO_TRANSACTION,
+ *   se->transaction == NULL is an error
  * ========================================================================= */
 
-/* SELECT col0 for all tuples without a transaction */
-static ResultTuple env_select_no_txn(TestEnv *env, SqlExecutor *se) {
+/* SELECT col0 for all tuples without a transaction (none->xid == TXN_NONE_XID) */
+static ResultTuple env_select_no_txn(TestEnv *env, SqlExecutor *se, Transaction *none) {
     *se = (SqlExecutor){0};
+    se->transaction = none;
     se->tableId  = CHAIN_TABLE;
     se->endBlock = env_endblock(env);
     int32_t cols[] = {0};
@@ -636,27 +638,6 @@ static ResultTuple env_select_no_txn(TestEnv *env, SqlExecutor *se) {
     ResultTuple result = {0};
     sql_fullScan(se, &result, &env->buffors, env->c, &env->fsmMapAll, env->mvcc, NULL);
     return result;
-}
-
-/* the newest committed version is visible, the pointer is cleared after the scan */
-static void test_no_txn_select_sees_newest_version(void **state) {
-    (void)state;
-    TestEnv env;
-    env_setup(&env);
-
-    env_insert(&env, 1, 100);
-    env_update(&env, 5, 100, 200);
-    env.mvcc->txn_counter = 6;     /* xids 0..5 given out, snapshot = 5 */
-
-    SqlExecutor se;
-    ResultTuple r = env_select_no_txn(&env, &se);
-    assert_int_equal(se.action, ACTION_PROCEED);
-    assert_null(se.transaction);
-    assert_int_equal(r.tuple_count, 1);
-    assert_int_equal(r.tuples[0]->dnb.data[0].val.i32, 200);
-    free(r.tuples[0]);
-
-    env_teardown(&env);
 }
 
 /* the snapshot is the last given xid — rows of the next xid (txn_counter) are not visible */
@@ -669,8 +650,9 @@ static void test_no_txn_select_skips_next_xid(void **state) {
     env_insert(&env, 8, 20);       /* written by the xid that is given out next */
     env.mvcc->txn_counter = 8;     /* snapshot = 7 */
 
+    Transaction none = {.xid = TXN_NONE_XID};
     SqlExecutor se;
-    ResultTuple r = env_select_no_txn(&env, &se);
+    ResultTuple r = env_select_no_txn(&env, &se, &none);
     assert_int_equal(se.action, ACTION_PROCEED);
     assert_int_equal(r.tuple_count, 1);
     assert_int_equal(r.tuples[0]->dnb.data[0].val.i32, 10);
@@ -688,8 +670,9 @@ static void test_no_txn_select_keeps_txn_counter(void **state) {
     env_insert(&env, 1, 10);
     env.mvcc->txn_counter = 4;
 
+    Transaction none = {.xid = TXN_NONE_XID};
     SqlExecutor se;
-    ResultTuple r = env_select_no_txn(&env, &se);
+    ResultTuple r = env_select_no_txn(&env, &se, &none);
     assert_int_equal(r.tuple_count, 1);
     free(r.tuples[0]);
     assert_int_equal(env.mvcc->txn_counter, 4);
@@ -697,34 +680,26 @@ static void test_no_txn_select_keeps_txn_counter(void **state) {
     env_teardown(&env);
 }
 
-/* UPDATE without a transaction: error, nothing is changed */
-static void test_no_txn_update_returns_error(void **state) {
+/* se->transaction must point to the session's transaction — NULL is an error */
+static void test_null_transaction_returns_error(void **state) {
     (void)state;
     TestEnv env;
     env_setup(&env);
 
-    env_insert(&env, 1, 100);
-    env.mvcc->txn_counter = 6;
+    env_insert(&env, 1, 10);
+    env.mvcc->txn_counter = 4;
 
     SqlExecutor se = {0};
     se.tableId  = CHAIN_TABLE;
     se.endBlock = env_endblock(&env);
-    sql_addWhere(&se, 0, all_var_from_int32(100), SQL_EQ, 1);
-    int32_t upd_cols[] = {0};
-    AllVar  upd_vals[] = {all_var_from_int32(200)};
-    sql_setUpdate(&se, upd_cols, upd_vals, 1);
+    int32_t cols[] = {0};
+    sql_setSelect(&se, cols, 1);
     ResultTuple result = {0};
     Action a = sql_fullScan(&se, &result, &env.buffors, env.c, &env.fsmMapAll, env.mvcc, NULL);
+
     assert_int_equal(a, ACTION_ERROR_NO_TRANSACTION);
-    assert_int_equal(se.action, ACTION_ERROR_NO_TRANSACTION);
     assert_null(se.transaction);
     assert_int_equal(result.tuple_count, 0);
-
-    /* the row still has the old value */
-    ResultTuple r = env_select(&env, 10);
-    assert_int_equal(r.tuple_count, 1);
-    assert_int_equal(r.tuples[0]->dnb.data[0].val.i32, 100);
-    free(r.tuples[0]);
 
     env_teardown(&env);
 }
@@ -737,7 +712,9 @@ static void test_no_txn_select_without_mvcc_returns_error(void **state) {
 
     env_insert(&env, 1, 10);
 
+    Transaction none = {.xid = TXN_NONE_XID};
     SqlExecutor se = {0};
+    se.transaction = &none;
     se.tableId  = CHAIN_TABLE;
     se.endBlock = env_endblock(&env);
     int32_t cols[] = {0};
@@ -746,6 +723,68 @@ static void test_no_txn_select_without_mvcc_returns_error(void **state) {
     Action a = sql_fullScan(&se, &result, &env.buffors, env.c, &env.fsmMapAll, NULL, NULL);
     assert_int_equal(a, ACTION_ERROR_NO_TRANSACTION);
     assert_int_equal(result.tuple_count, 0);
+
+    env_teardown(&env);
+}
+
+/* xid == TXN_NONE_XID: the newest version is visible, the caller's pointer is kept */
+static void test_none_xid_select_sees_newest_version(void **state) {
+    (void)state;
+    TestEnv env;
+    env_setup(&env);
+
+    env_insert(&env, 1, 100);
+    env_update(&env, 5, 100, 200);
+    env.mvcc->txn_counter = 6;     /* snapshot = 5 */
+
+    Transaction none = {.xid = TXN_NONE_XID};
+    SqlExecutor se = {0};
+    se.transaction = &none;
+    se.tableId     = CHAIN_TABLE;
+    se.endBlock    = env_endblock(&env);
+    int32_t cols[] = {0};
+    sql_setSelect(&se, cols, 1);
+    ResultTuple r = {0};
+    Action a = sql_fullScan(&se, &r, &env.buffors, env.c, &env.fsmMapAll, env.mvcc, NULL);
+
+    assert_int_equal(a, ACTION_PROCEED);
+    assert_ptr_equal(se.transaction, &none);      /* pointer restored */
+    assert_int_equal(none.xid, TXN_NONE_XID);     /* session transaction not touched */
+    assert_int_equal(r.tuple_count, 1);
+    assert_int_equal(r.tuples[0]->dnb.data[0].val.i32, 200);
+    free(r.tuples[0]);
+
+    env_teardown(&env);
+}
+
+/* UPDATE with xid == TXN_NONE_XID: error, nothing is changed */
+static void test_none_xid_update_returns_error(void **state) {
+    (void)state;
+    TestEnv env;
+    env_setup(&env);
+
+    env_insert(&env, 1, 100);
+    env.mvcc->txn_counter = 6;
+
+    Transaction none = {.xid = TXN_NONE_XID};
+    SqlExecutor se = {0};
+    se.transaction = &none;
+    se.tableId     = CHAIN_TABLE;
+    se.endBlock    = env_endblock(&env);
+    sql_addWhere(&se, 0, all_var_from_int32(100), SQL_EQ, 1);
+    int32_t upd_cols[] = {0};
+    AllVar  upd_vals[] = {all_var_from_int32(200)};
+    sql_setUpdate(&se, upd_cols, upd_vals, 1);
+    ResultTuple result = {0};
+    Action a = sql_fullScan(&se, &result, &env.buffors, env.c, &env.fsmMapAll, env.mvcc, NULL);
+
+    assert_int_equal(a, ACTION_ERROR_NO_TRANSACTION);
+    assert_ptr_equal(se.transaction, &none);
+
+    ResultTuple r = env_select(&env, 10);
+    assert_int_equal(r.tuple_count, 1);
+    assert_int_equal(r.tuples[0]->dnb.data[0].val.i32, 100);
+    free(r.tuples[0]);
 
     env_teardown(&env);
 }
@@ -864,11 +903,12 @@ int main(void) {
         cmocka_unit_test(test_chain_no_duplicate_versions_in_result),
         cmocka_unit_test(test_chain_mixed_updated_and_original),
         /* no transaction */
-        cmocka_unit_test(test_no_txn_select_sees_newest_version),
         cmocka_unit_test(test_no_txn_select_skips_next_xid),
         cmocka_unit_test(test_no_txn_select_keeps_txn_counter),
-        cmocka_unit_test(test_no_txn_update_returns_error),
+        cmocka_unit_test(test_null_transaction_returns_error),
         cmocka_unit_test(test_no_txn_select_without_mvcc_returns_error),
+        cmocka_unit_test(test_none_xid_select_sees_newest_version),
+        cmocka_unit_test(test_none_xid_update_returns_error),
         /* canVacuum */
         cmocka_unit_test(test_canVacuum_xmax_zero_returns_false),
         cmocka_unit_test(test_canVacuum_xmax_negative_returns_false),

@@ -266,6 +266,44 @@ static void test_overflow_without_file(void **state) {
     assert_int_equal(MAX_TRANSACTIONS + 10, mvcc.txn_counter);
 }
 
+/* ── 9. NULL transaction / mvcc: no crash, nothing changes ────────────── */
+
+static void test_null_transaction_is_ignored(void **state) {
+    (void)state;
+    MVCC mvcc;
+    mvcc_init(&mvcc);
+
+    Transaction txn;
+    beginTransaction(&mvcc, &txn);
+    incrementTxnCounter(&mvcc);
+
+    beginTransaction(&mvcc, NULL);
+    beginTransactionWithIsolation(&mvcc, NULL, ISOLATION_READ_COMMITTED);
+    commitTransaction(&mvcc, NULL);
+    abortTransaction(&mvcc, NULL);
+
+    // the running transaction keeps its status, the counter did not move
+    assert_int_equal(TXN_ACTIVE, mvcc.txn_status[txn.xid]);
+    assert_int_equal(1, mvcc.txn_counter);
+
+    commitTransaction(&mvcc, &txn);
+    assert_int_equal(TXN_COMMITED, mvcc.txn_status[txn.xid]);
+}
+
+static void test_null_mvcc_is_ignored(void **state) {
+    (void)state;
+    Transaction txn = {.xid = 7, .isolation_level = 0, .startTime = 0};
+
+    beginTransaction(NULL, &txn);
+    beginTransactionWithIsolation(NULL, &txn, ISOLATION_READ_COMMITTED);
+    commitTransaction(NULL, &txn);
+    abortTransaction(NULL, &txn);
+
+    // the transaction was not touched
+    assert_int_equal(7, txn.xid);
+    assert_int_equal(0, txn.isolation_level);
+}
+
 /* ── runner ───────────────────────────────────────────────────────────── */
 
 int main(void) {
@@ -278,6 +316,8 @@ int main(void) {
         cmocka_unit_test_setup_teardown(test_getOldestXid_after_overflow, setup, teardown),
         cmocka_unit_test_setup_teardown(test_beginWithIsolation_overflow, setup, teardown),
         cmocka_unit_test(test_overflow_without_file),
+        cmocka_unit_test(test_null_transaction_is_ignored),
+        cmocka_unit_test(test_null_mvcc_is_ignored),
     };
     return cmocka_run_group_tests(tests, NULL, NULL);
 }

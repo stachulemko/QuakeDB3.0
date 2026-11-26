@@ -67,4 +67,20 @@ CMakeFiles/test_mvccBuffor.dir/core/bufforing-stm/tests/test_mvccBuffor.c.o: \
  /usr/include/x86_64-linux-gnu/bits/stdint-uintn.h \
  /usr/include/x86_64-linux-gnu/bits/stdint-least.h \
  /home/stas/dev/QuakeDB3.0B/core/bufforing-stm/tests/../bufforing-stm/mvcc.h \
- /home/stas/dev/QuakeDB3.0B/core/bufforing-stm/tests/../bufforing-stm/../../memory-mgmt/memory-mgmt/config.h
+ /home/stas/dev/QuakeDB3.0B/core/bufforing-stm/tests/../bufforing-stm/../../memory-mgmt/memory-mgmt/config.h \
+ /home/stas/dev/QuakeDB3.0B/core/bufforing-stm/tests/../bufforing-stm/../../xid32Recycler/xid32Recycler.h \
+ /usr/include/fcntl.h /usr/include/x86_64-linux-gnu/bits/fcntl.h \
+ /usr/include/x86_64-linux-gnu/bits/fcntl-linux.h \
+ /usr/include/x86_64-linux-gnu/bits/stat.h \
+ /usr/include/x86_64-linux-gnu/bits/struct_stat.h \
+ /usr/include/x86_64-linux-gnu/sys/mman.h \
+ /usr/include/x86_64-linux-gnu/bits/mman.h \
+ /usr/include/x86_64-linux-gnu/bits/mman-map-flags-generic.h \
+ /usr/include/x86_64-linux-gnu/bits/mman-linux.h \
+ /usr/include/x86_64-linux-gnu/bits/mman-shared.h \
+ /usr/include/x86_64-linux-gnu/bits/mman_ext.h \
+ /home/stas/dev/QuakeDB3.0B/core/memory-mgmt/memory-mgmt/log.h \
+ /home/stas/dev/QuakeDB3.0B/core/bufforing-stm/bufforing-stm/../../memory-mgmt/memory-mgmt/config.h \
+ /home/stas/dev/QuakeDB3.0B/core/bufforing-stm/bufforing-stm/../../indexes/indexes/flatMap.h \
+ /home/stas/dev/QuakeDB3.0B/core/bufforing-stm/bufforing-stm/../../indexes/indexes/../../memory-mgmt/memory-mgmt/file_manager_c.h \
+ /home/stas/dev/QuakeDB3.0B/core/bufforing-stm/bufforing-stm/../../indexes/indexes/../../memory-mgmt/memory-mgmt/config.h

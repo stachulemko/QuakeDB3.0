@@ -96,10 +96,25 @@ int32_t mainLoop_tick(MainLoop *ml) {
     return stillBlocked;
 }
 
-/* Runs while *running != 0 — new queries come through mainLoop_execute between ticks */
+/*
+ * Removes the connections that exceeded their time without an operation — set by the server
+ * (dropExpiredClients and its operationQueue, connection-stm/connection-stm/quakeListener.h), NULL in tests.
+ * A pointer, because quakeListener.h includes this header and not the other way round.
+ */
+typedef void (*DropClientsFn)(void *clients);
+static DropClientsFn mainLoop_dropClients = NULL;
+static void *mainLoop_clients = NULL;
+
+/* Runs while *running != 0 — new queries come through mainLoop_execute between ticks;
+ * every timeExceedSession seconds it drops the connections without an operation for too long */
 void mainLoop(MainLoop *ml, volatile int8_t *running) {
+    long long lastClientsCheck = nowTime();
     while (*running) {
         mainLoop_tick(ml);
+        if (mainLoop_dropClients != NULL && nowTime() - lastClientsCheck >= (long long)timeExceedSession * 1000) {
+            mainLoop_dropClients(mainLoop_clients);
+            lastClientsCheck = nowTime();
+        }
     }
 }
 

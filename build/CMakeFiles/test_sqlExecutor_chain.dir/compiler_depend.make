@@ -8,6 +8,9 @@ CMakeFiles/test_sqlExecutor_chain.dir/core/bufforing-stm/bufforing-stm/fsmMap.c.
   /usr/include/stdc-predef.h
 
 CMakeFiles/test_sqlExecutor_chain.dir/core/bufforing-stm/tests/test_sqlExecutor_chain.c.o: /home/stas/dev/QuakeDB3.0B/core/bufforing-stm/tests/test_sqlExecutor_chain.c \
+  /home/stas/dev/QuakeDB3.0B/core/memory-mgmt/memory-mgmt/file_manager_c.h \
+  /home/stas/dev/QuakeDB3.0B/core/indexes/indexes/flatMap.h \
+  /home/stas/dev/QuakeDB3.0B/core/memory-mgmt/memory-mgmt/config.h \
   /home/stas/dev/QuakeDB3.0B/core/memory-mgmt/memory-mgmt/all_var.h \
   /home/stas/dev/QuakeDB3.0B/core/memory-mgmt/memory-mgmt/block8kb.h \
   /home/stas/dev/QuakeDB3.0B/core/memory-mgmt/memory-mgmt/tuple.h \
@@ -33,6 +36,7 @@ CMakeFiles/test_sqlExecutor_chain.dir/core/bufforing-stm/tests/test_sqlExecutor_
   /home/stas/dev/QuakeDB3.0B/core/memory-mgmt/memory-mgmt/types_converter.h \
   /home/stas/dev/QuakeDB3.0B/core/memory-mgmt/memory-mgmt/universal_block.h \
   /home/stas/dev/QuakeDB3.0B/core/vacuum/vacuum/bq.h \
+  /home/stas/dev/QuakeDB3.0B/core/xid32Recycler/xid32Recycler.h \
   /home/stas/dev/QuakeDB3.0B/core/bufforing-stm/bufforing-stm/dataBuffor.h \
   /home/stas/dev/QuakeDB3.0B/core/bufforing-stm/bufforing-stm/fsmMap.h \
   /home/stas/dev/QuakeDB3.0B/core/bufforing-stm/bufforing-stm/mvcc.h \
@@ -46,6 +50,7 @@ CMakeFiles/test_sqlExecutor_chain.dir/core/bufforing-stm/tests/test_sqlExecutor_
   /usr/include/alloca.h \
   /usr/include/cmocka.h \
   /usr/include/endian.h \
+  /usr/include/fcntl.h \
   /usr/include/features-time64.h \
   /usr/include/features.h \
   /usr/include/setjmp.h \
@@ -56,18 +61,32 @@ CMakeFiles/test_sqlExecutor_chain.dir/core/bufforing-stm/tests/test_sqlExecutor_
   /usr/include/string.h \
   /usr/include/strings.h \
   /usr/include/time.h \
+  /usr/include/unistd.h \
   /usr/include/x86_64-linux-gnu/bits/atomic_wide_counter.h \
   /usr/include/x86_64-linux-gnu/bits/byteswap.h \
+  /usr/include/x86_64-linux-gnu/bits/confname.h \
   /usr/include/x86_64-linux-gnu/bits/endian.h \
   /usr/include/x86_64-linux-gnu/bits/endianness.h \
+  /usr/include/x86_64-linux-gnu/bits/environments.h \
+  /usr/include/x86_64-linux-gnu/bits/fcntl-linux.h \
+  /usr/include/x86_64-linux-gnu/bits/fcntl.h \
   /usr/include/x86_64-linux-gnu/bits/floatn-common.h \
   /usr/include/x86_64-linux-gnu/bits/floatn.h \
+  /usr/include/x86_64-linux-gnu/bits/getopt_core.h \
+  /usr/include/x86_64-linux-gnu/bits/getopt_posix.h \
   /usr/include/x86_64-linux-gnu/bits/libc-header-start.h \
   /usr/include/x86_64-linux-gnu/bits/long-double.h \
+  /usr/include/x86_64-linux-gnu/bits/mman-linux.h \
+  /usr/include/x86_64-linux-gnu/bits/mman-map-flags-generic.h \
+  /usr/include/x86_64-linux-gnu/bits/mman-shared.h \
+  /usr/include/x86_64-linux-gnu/bits/mman.h \
+  /usr/include/x86_64-linux-gnu/bits/mman_ext.h \
+  /usr/include/x86_64-linux-gnu/bits/posix_opt.h \
   /usr/include/x86_64-linux-gnu/bits/pthreadtypes-arch.h \
   /usr/include/x86_64-linux-gnu/bits/pthreadtypes.h \
   /usr/include/x86_64-linux-gnu/bits/select.h \
   /usr/include/x86_64-linux-gnu/bits/setjmp.h \
+  /usr/include/x86_64-linux-gnu/bits/stat.h \
   /usr/include/x86_64-linux-gnu/bits/stdint-intn.h \
   /usr/include/x86_64-linux-gnu/bits/stdint-least.h \
   /usr/include/x86_64-linux-gnu/bits/stdint-uintn.h \
@@ -75,6 +94,7 @@ CMakeFiles/test_sqlExecutor_chain.dir/core/bufforing-stm/tests/test_sqlExecutor_
   /usr/include/x86_64-linux-gnu/bits/stdlib-float.h \
   /usr/include/x86_64-linux-gnu/bits/struct_mutex.h \
   /usr/include/x86_64-linux-gnu/bits/struct_rwlock.h \
+  /usr/include/x86_64-linux-gnu/bits/struct_stat.h \
   /usr/include/x86_64-linux-gnu/bits/thread-shared-types.h \
   /usr/include/x86_64-linux-gnu/bits/time.h \
   /usr/include/x86_64-linux-gnu/bits/time64.h \
@@ -102,6 +122,7 @@ CMakeFiles/test_sqlExecutor_chain.dir/core/bufforing-stm/tests/test_sqlExecutor_
   /usr/include/x86_64-linux-gnu/bits/types/timer_t.h \
   /usr/include/x86_64-linux-gnu/bits/typesizes.h \
   /usr/include/x86_64-linux-gnu/bits/uintn-identity.h \
+  /usr/include/x86_64-linux-gnu/bits/unistd_ext.h \
   /usr/include/x86_64-linux-gnu/bits/waitflags.h \
   /usr/include/x86_64-linux-gnu/bits/waitstatus.h \
   /usr/include/x86_64-linux-gnu/bits/wchar.h \
@@ -109,6 +130,7 @@ CMakeFiles/test_sqlExecutor_chain.dir/core/bufforing-stm/tests/test_sqlExecutor_
   /usr/include/x86_64-linux-gnu/gnu/stubs-64.h \
   /usr/include/x86_64-linux-gnu/gnu/stubs.h \
   /usr/include/x86_64-linux-gnu/sys/cdefs.h \
+  /usr/include/x86_64-linux-gnu/sys/mman.h \
   /usr/include/x86_64-linux-gnu/sys/select.h \
   /usr/include/x86_64-linux-gnu/sys/types.h \
   /usr/lib/gcc/x86_64-linux-gnu/13/include/stdarg.h \
@@ -652,224 +674,258 @@ CMakeFiles/test_sqlExecutor_chain.dir/core/vacuum/vacuum/bq.c.o: /home/stas/dev/
 
 /home/stas/dev/QuakeDB3.0B/core/memory-mgmt/memory-mgmt/types_converter.c:
 
-/home/stas/dev/QuakeDB3.0B/core/memory-mgmt/memory-mgmt/table_header.c:
+/usr/include/x86_64-linux-gnu/bits/types/__locale_t.h:
 
-/usr/include/x86_64-linux-gnu/sys/stat.h:
-
-/usr/include/x86_64-linux-gnu/bits/struct_stat.h:
-
-/home/stas/dev/QuakeDB3.0B/core/memory-mgmt/memory-mgmt/tuple.c:
-
-/home/stas/dev/QuakeDB3.0B/core/memory-mgmt/memory-mgmt/file_manager_c.c:
-
-/home/stas/dev/QuakeDB3.0B/core/memory-mgmt/memory-mgmt/data_null_bitmap.c:
-
-/usr/include/x86_64-linux-gnu/sys/select.h:
-
-/home/stas/dev/QuakeDB3.0B/core/memory-mgmt/memory-mgmt/block8kb.c:
-
-/usr/include/x86_64-linux-gnu/bits/wordsize.h:
-
-/usr/include/x86_64-linux-gnu/bits/wchar.h:
-
-/usr/include/x86_64-linux-gnu/bits/waitstatus.h:
-
-/usr/include/x86_64-linux-gnu/bits/waitflags.h:
-
-/usr/include/x86_64-linux-gnu/bits/uintn-identity.h:
-
-/usr/include/x86_64-linux-gnu/bits/typesizes.h:
-
-/usr/include/x86_64-linux-gnu/sys/cdefs.h:
-
-/usr/include/x86_64-linux-gnu/bits/types/struct_timeval.h:
-
-/usr/include/x86_64-linux-gnu/bits/types/locale_t.h:
-
-/usr/include/x86_64-linux-gnu/bits/types/cookie_io_functions_t.h:
-
-/usr/include/x86_64-linux-gnu/bits/types/struct___jmp_buf_tag.h:
-
-/usr/include/x86_64-linux-gnu/bits/types/clockid_t.h:
-
-/usr/include/x86_64-linux-gnu/bits/types/__mbstate_t.h:
-
-/usr/include/x86_64-linux-gnu/bits/types/__fpos_t.h:
-
-/usr/include/x86_64-linux-gnu/bits/types/struct_timespec.h:
-
-/usr/include/x86_64-linux-gnu/bits/types/__fpos64_t.h:
-
-/usr/include/x86_64-linux-gnu/bits/types/clock_t.h:
-
-/usr/include/x86_64-linux-gnu/bits/types/__FILE.h:
-
-/usr/include/x86_64-linux-gnu/bits/types/struct_tm.h:
-
-/usr/include/x86_64-linux-gnu/bits/types/FILE.h:
+/usr/include/x86_64-linux-gnu/bits/getopt_core.h:
 
 /usr/include/x86_64-linux-gnu/bits/timesize.h:
 
-/home/stas/dev/QuakeDB3.0B/core/memory-mgmt/memory-mgmt/all_var.c:
+/usr/include/x86_64-linux-gnu/bits/fcntl.h:
 
-/usr/include/x86_64-linux-gnu/bits/time.h:
+/usr/include/string.h:
 
-/usr/include/x86_64-linux-gnu/bits/thread-shared-types.h:
+/usr/include/x86_64-linux-gnu/bits/byteswap.h:
 
-/usr/lib/gcc/x86_64-linux-gnu/13/include/stdint.h:
+/usr/include/x86_64-linux-gnu/bits/long-double.h:
 
-/home/stas/dev/QuakeDB3.0B/core/bufforing-stm/bufforing-stm/mvcc.h:
+/usr/include/x86_64-linux-gnu/bits/environments.h:
 
-/usr/include/x86_64-linux-gnu/sys/types.h:
+/usr/include/x86_64-linux-gnu/bits/atomic_wide_counter.h:
 
-/home/stas/dev/QuakeDB3.0B/core/bufforing-stm/bufforing-stm/dataBuffor.h:
+/usr/include/x86_64-linux-gnu/bits/stat.h:
 
-/home/stas/dev/QuakeDB3.0B/core/bufforing-stm/bufforing-stm/uthash.h:
-
-/usr/include/x86_64-linux-gnu/bits/types/struct_FILE.h:
-
-/home/stas/dev/QuakeDB3.0B/core/vacuum/vacuum/bq.h:
-
-/usr/include/x86_64-linux-gnu/bits/types/sigset_t.h:
-
-/usr/include/x86_64-linux-gnu/bits/time64.h:
-
-/home/stas/dev/QuakeDB3.0B/core/bufforing-stm/bufforing-stm/sqlExecutor.h:
-
-/usr/include/strings.h:
-
-/usr/include/x86_64-linux-gnu/bits/floatn-common.h:
-
-/home/stas/dev/QuakeDB3.0B/core/memory-mgmt/memory-mgmt/types_converter.h:
-
-/home/stas/dev/QuakeDB3.0B/core/bufforing-stm/bufforing-stm/dataBuffor.c:
-
-/home/stas/dev/QuakeDB3.0B/core/memory-mgmt/memory-mgmt/type_ids.h:
-
-/usr/include/x86_64-linux-gnu/bits/libc-header-start.h:
-
-/home/stas/dev/QuakeDB3.0B/core/memory-mgmt/memory-mgmt/table_header.h:
-
-/usr/include/x86_64-linux-gnu/bits/types/struct_itimerspec.h:
-
-/home/stas/dev/QuakeDB3.0B/core/memory-mgmt/memory-mgmt/block_header.h:
-
-/usr/lib/gcc/x86_64-linux-gnu/13/include/stdarg.h:
-
-/usr/include/x86_64-linux-gnu/bits/struct_rwlock.h:
-
-/home/stas/dev/QuakeDB3.0B/core/bufforing-stm/tests/test_sqlExecutor_chain.c:
-
-/usr/include/x86_64-linux-gnu/bits/select.h:
-
-/home/stas/dev/QuakeDB3.0B/core/memory-mgmt/memory-mgmt/universal_block.h:
-
-/usr/lib/gcc/x86_64-linux-gnu/13/include/stddef.h:
-
-/home/stas/dev/QuakeDB3.0B/core/memory-mgmt/memory-mgmt/tuple_header.h:
-
-/home/stas/dev/QuakeDB3.0B/core/memory-mgmt/memory-mgmt/config.h:
-
-/home/stas/dev/QuakeDB3.0B/core/memory-mgmt/memory-mgmt/block_header.c:
-
-/usr/include/features-time64.h:
-
-/usr/include/x86_64-linux-gnu/bits/setjmp.h:
-
-/home/stas/dev/QuakeDB3.0B/core/indexes/indexes/fsmMapBtree.h:
-
-/usr/include/x86_64-linux-gnu/gnu/stubs-64.h:
-
-/home/stas/dev/QuakeDB3.0B/core/bufforing-stm/bufforing-stm/fsmMap.c:
-
-/home/stas/dev/QuakeDB3.0B/core/memory-mgmt/memory-mgmt/block8kb.h:
-
-/home/stas/dev/QuakeDB3.0B/core/memory-mgmt/memory-mgmt/all_var.h:
-
-/usr/include/setjmp.h:
-
-/home/stas/dev/QuakeDB3.0B/core/memory-mgmt/memory-mgmt/tuple.h:
-
-/home/stas/dev/QuakeDB3.0B/core/memory-mgmt/memory-mgmt/data_null_bitmap.h:
-
-/home/stas/dev/QuakeDB3.0B/core/indexes/indexes/flatMap.h:
-
-/home/stas/dev/QuakeDB3.0B/core/memory-mgmt/memory-mgmt/file_manager_c.h:
-
-/home/stas/dev/QuakeDB3.0B/core/bufforing-stm/bufforing-stm/transaction.h:
-
-/usr/include/x86_64-linux-gnu/bits/types/timer_t.h:
-
-/usr/include/endian.h:
-
-/usr/include/x86_64-linux-gnu/bits/endianness.h:
-
-/home/stas/dev/QuakeDB3.0B/core/memory-mgmt/memory-mgmt/timeFunction.h:
-
-/home/stas/dev/QuakeDB3.0B/core/memory-mgmt/memory-mgmt/log.h:
-
-/usr/include/alloca.h:
-
-/usr/include/x86_64-linux-gnu/gnu/stubs.h:
-
-/usr/include/cmocka.h:
-
-/home/stas/dev/QuakeDB3.0B/core/memory-mgmt/memory-mgmt/tuple_header.c:
-
-/usr/include/features.h:
-
-/usr/include/stdint.h:
-
-/usr/include/x86_64-linux-gnu/bits/types/__locale_t.h:
-
-/home/stas/dev/QuakeDB3.0B/core/bufforing-stm/bufforing-stm/fsmMap.h:
-
-/usr/include/stdio.h:
+/home/stas/dev/QuakeDB3.0B/core/memory-mgmt/memory-mgmt/data_null_bitmap.c:
 
 /usr/include/stdlib.h:
 
 /home/stas/dev/QuakeDB3.0B/core/memory-mgmt/memory-mgmt/universal_block.c:
 
-/usr/include/x86_64-linux-gnu/bits/stdint-uintn.h:
+/usr/include/stdint.h:
 
-/home/stas/dev/QuakeDB3.0B/core/indexes/indexes/btreeFileOperation.h:
+/usr/include/features.h:
+
+/home/stas/dev/QuakeDB3.0B/core/memory-mgmt/memory-mgmt/tuple_header.c:
 
 /usr/include/time.h:
 
-/usr/include/x86_64-linux-gnu/bits/stdio_lim.h:
+/home/stas/dev/QuakeDB3.0B/core/indexes/indexes/btreeFileOperation.h:
 
-/usr/include/x86_64-linux-gnu/bits/stat.h:
+/usr/include/fcntl.h:
 
-/usr/include/x86_64-linux-gnu/bits/types.h:
-
-/usr/include/x86_64-linux-gnu/bits/atomic_wide_counter.h:
-
-/usr/include/x86_64-linux-gnu/bits/types/__sigset_t.h:
-
-/usr/include/x86_64-linux-gnu/bits/long-double.h:
-
-/usr/include/x86_64-linux-gnu/bits/byteswap.h:
-
-/usr/include/string.h:
+/home/stas/dev/QuakeDB3.0B/core/indexes/indexes/fsmMapBtree.h:
 
 /usr/include/x86_64-linux-gnu/bits/endian.h:
 
+/usr/include/x86_64-linux-gnu/gnu/stubs.h:
+
+/usr/include/alloca.h:
+
+/usr/include/x86_64-linux-gnu/bits/endianness.h:
+
+/usr/include/endian.h:
+
+/usr/include/x86_64-linux-gnu/bits/types/timer_t.h:
+
+/home/stas/dev/QuakeDB3.0B/core/bufforing-stm/bufforing-stm/transaction.h:
+
+/home/stas/dev/QuakeDB3.0B/core/memory-mgmt/memory-mgmt/file_manager_c.h:
+
+/home/stas/dev/QuakeDB3.0B/core/memory-mgmt/memory-mgmt/log.h:
+
+/home/stas/dev/QuakeDB3.0B/core/memory-mgmt/memory-mgmt/timeFunction.h:
+
+/home/stas/dev/QuakeDB3.0B/core/memory-mgmt/memory-mgmt/all_var.h:
+
+/usr/include/stdc-predef.h:
+
+/usr/include/x86_64-linux-gnu/bits/fcntl-linux.h:
+
+/usr/include/x86_64-linux-gnu/bits/confname.h:
+
+/home/stas/dev/QuakeDB3.0B/core/memory-mgmt/memory-mgmt/data_null_bitmap.h:
+
+/usr/include/x86_64-linux-gnu/bits/getopt_posix.h:
+
+/home/stas/dev/QuakeDB3.0B/core/bufforing-stm/bufforing-stm/mvccBuffor.h:
+
+/usr/include/x86_64-linux-gnu/bits/struct_mutex.h:
+
+/home/stas/dev/QuakeDB3.0B/core/bufforing-stm/bufforing-stm/fsmMap.c:
+
+/usr/include/features-time64.h:
+
+/home/stas/dev/QuakeDB3.0B/core/memory-mgmt/memory-mgmt/block_header.c:
+
+/usr/include/stdio.h:
+
+/home/stas/dev/QuakeDB3.0B/core/memory-mgmt/memory-mgmt/config.h:
+
+/usr/lib/gcc/x86_64-linux-gnu/13/include/stddef.h:
+
+/home/stas/dev/QuakeDB3.0B/core/memory-mgmt/memory-mgmt/universal_block.h:
+
+/home/stas/dev/QuakeDB3.0B/core/bufforing-stm/tests/test_sqlExecutor_chain.c:
+
+/usr/lib/gcc/x86_64-linux-gnu/13/include/stdarg.h:
+
+/usr/include/cmocka.h:
+
+/home/stas/dev/QuakeDB3.0B/core/memory-mgmt/memory-mgmt/tuple.h:
+
+/home/stas/dev/QuakeDB3.0B/core/memory-mgmt/memory-mgmt/block_header.h:
+
 /usr/include/x86_64-linux-gnu/bits/floatn.h:
 
-/usr/include/x86_64-linux-gnu/bits/types/time_t.h:
+/usr/include/x86_64-linux-gnu/bits/types/struct_itimerspec.h:
+
+/usr/include/x86_64-linux-gnu/bits/libc-header-start.h:
+
+/home/stas/dev/QuakeDB3.0B/core/memory-mgmt/memory-mgmt/type_ids.h:
+
+/home/stas/dev/QuakeDB3.0B/core/memory-mgmt/memory-mgmt/tuple_header.h:
+
+/home/stas/dev/QuakeDB3.0B/core/bufforing-stm/bufforing-stm/dataBuffor.c:
+
+/home/stas/dev/QuakeDB3.0B/core/memory-mgmt/memory-mgmt/types_converter.h:
+
+/home/stas/dev/QuakeDB3.0B/core/bufforing-stm/bufforing-stm/fsmMap.h:
+
+/usr/include/x86_64-linux-gnu/bits/floatn-common.h:
+
+/usr/include/x86_64-linux-gnu/bits/struct_rwlock.h:
+
+/usr/include/strings.h:
+
+/usr/include/x86_64-linux-gnu/bits/mman-map-flags-generic.h:
+
+/usr/include/x86_64-linux-gnu/bits/types/sigset_t.h:
+
+/home/stas/dev/QuakeDB3.0B/core/vacuum/vacuum/bq.h:
+
+/usr/include/x86_64-linux-gnu/bits/types/struct_FILE.h:
+
+/home/stas/dev/QuakeDB3.0B/core/bufforing-stm/bufforing-stm/uthash.h:
+
+/home/stas/dev/QuakeDB3.0B/core/bufforing-stm/bufforing-stm/dataBuffor.h:
+
+/usr/include/x86_64-linux-gnu/sys/types.h:
+
+/usr/include/x86_64-linux-gnu/bits/time64.h:
+
+/home/stas/dev/QuakeDB3.0B/core/xid32Recycler/xid32Recycler.h:
+
+/usr/include/x86_64-linux-gnu/bits/types/locale_t.h:
+
+/usr/include/x86_64-linux-gnu/bits/types/__sigset_t.h:
+
+/home/stas/dev/QuakeDB3.0B/core/bufforing-stm/bufforing-stm/mvcc.h:
+
+/usr/lib/gcc/x86_64-linux-gnu/13/include/stdint.h:
+
+/home/stas/dev/QuakeDB3.0B/core/memory-mgmt/memory-mgmt/table_header.h:
+
+/usr/include/x86_64-linux-gnu/bits/posix_opt.h:
+
+/usr/include/x86_64-linux-gnu/bits/mman.h:
 
 /usr/include/x86_64-linux-gnu/bits/pthreadtypes-arch.h:
 
+/usr/include/x86_64-linux-gnu/bits/types/time_t.h:
+
 /usr/include/x86_64-linux-gnu/bits/pthreadtypes.h:
+
+/usr/include/x86_64-linux-gnu/bits/struct_stat.h:
+
+/usr/include/x86_64-linux-gnu/bits/select.h:
+
+/usr/include/x86_64-linux-gnu/bits/types.h:
+
+/usr/include/x86_64-linux-gnu/bits/mman-linux.h:
 
 /usr/include/x86_64-linux-gnu/bits/stdint-intn.h:
 
 /usr/include/x86_64-linux-gnu/bits/stdint-least.h:
 
-/usr/include/stdc-predef.h:
+/usr/include/x86_64-linux-gnu/sys/select.h:
+
+/usr/include/unistd.h:
+
+/usr/include/x86_64-linux-gnu/bits/mman_ext.h:
+
+/usr/include/setjmp.h:
+
+/usr/include/x86_64-linux-gnu/bits/stdint-uintn.h:
+
+/usr/include/x86_64-linux-gnu/bits/mman-shared.h:
+
+/usr/include/x86_64-linux-gnu/bits/thread-shared-types.h:
+
+/usr/include/x86_64-linux-gnu/bits/time.h:
+
+/home/stas/dev/QuakeDB3.0B/core/memory-mgmt/memory-mgmt/all_var.c:
+
+/usr/include/x86_64-linux-gnu/bits/stdio_lim.h:
+
+/usr/include/x86_64-linux-gnu/bits/types/FILE.h:
+
+/home/stas/dev/QuakeDB3.0B/core/bufforing-stm/bufforing-stm/sqlExecutor.h:
+
+/usr/include/x86_64-linux-gnu/bits/types/struct_tm.h:
+
+/usr/include/x86_64-linux-gnu/bits/types/__FILE.h:
+
+/usr/include/x86_64-linux-gnu/bits/types/clock_t.h:
+
+/usr/include/x86_64-linux-gnu/bits/setjmp.h:
+
+/usr/include/x86_64-linux-gnu/bits/types/__fpos64_t.h:
+
+/usr/include/x86_64-linux-gnu/bits/types/struct_timespec.h:
+
+/home/stas/dev/QuakeDB3.0B/core/memory-mgmt/memory-mgmt/block8kb.h:
+
+/usr/include/x86_64-linux-gnu/bits/types/__fpos_t.h:
+
+/usr/include/x86_64-linux-gnu/bits/types/__mbstate_t.h:
+
+/usr/include/x86_64-linux-gnu/bits/types/clockid_t.h:
+
+/usr/include/x86_64-linux-gnu/bits/types/struct___jmp_buf_tag.h:
+
+/usr/include/x86_64-linux-gnu/bits/types/struct_timeval.h:
+
+/usr/include/x86_64-linux-gnu/sys/cdefs.h:
+
+/usr/include/x86_64-linux-gnu/bits/typesizes.h:
 
 /usr/include/x86_64-linux-gnu/bits/stdlib-float.h:
 
-/home/stas/dev/QuakeDB3.0B/core/bufforing-stm/bufforing-stm/mvccBuffor.h:
+/usr/include/x86_64-linux-gnu/bits/uintn-identity.h:
 
-/usr/include/x86_64-linux-gnu/bits/struct_mutex.h:
+/usr/include/x86_64-linux-gnu/bits/unistd_ext.h:
+
+/home/stas/dev/QuakeDB3.0B/core/indexes/indexes/flatMap.h:
+
+/usr/include/x86_64-linux-gnu/bits/waitflags.h:
+
+/usr/include/x86_64-linux-gnu/bits/waitstatus.h:
+
+/usr/include/x86_64-linux-gnu/bits/types/cookie_io_functions_t.h:
+
+/usr/include/x86_64-linux-gnu/bits/wchar.h:
+
+/usr/include/x86_64-linux-gnu/bits/wordsize.h:
+
+/home/stas/dev/QuakeDB3.0B/core/memory-mgmt/memory-mgmt/block8kb.c:
+
+/usr/include/x86_64-linux-gnu/sys/mman.h:
+
+/home/stas/dev/QuakeDB3.0B/core/memory-mgmt/memory-mgmt/file_manager_c.c:
+
+/home/stas/dev/QuakeDB3.0B/core/memory-mgmt/memory-mgmt/tuple.c:
+
+/usr/include/x86_64-linux-gnu/gnu/stubs-64.h:
+
+/usr/include/x86_64-linux-gnu/sys/stat.h:
+
+/home/stas/dev/QuakeDB3.0B/core/memory-mgmt/memory-mgmt/table_header.c:

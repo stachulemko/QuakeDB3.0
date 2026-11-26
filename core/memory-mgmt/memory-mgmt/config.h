@@ -42,9 +42,21 @@
 
 #define pathToIndexOfRecycledTransactionFile "/home/stas/dev/QuakeDB3.0B/core"
 
-#define numberOfAccounts 2000
+#define dataBufforSize 16 // number of data blocks kept in RAM
 
-#define numberOfConnectedClients 100
+#define bqDefaultBuckets 256 // vacuum queue buckets for a new table
 
-#define maxOperations 1000
+#define xidMapPoolSize 4 // xid recycler flatMap pages kept in RAM
+
+#define xidMapPages 64 // xid recycler flatMap pages in total (64 * 512 xids); changing it loses saved entries
+
+#define resultPoolSize numberOfConnectedClients // shared ResultTuple slots (one query per client at a time)
+
+#define numberOfAccounts 2000 // maximum number of accounts
+
+#define numberOfConnectedClients 100 // maximum number of connecte to each account
+
+#define maxOperations 1000 // maximum number of operations in queue for each client
+
+#define timeExceedSession 100 // check for life without operation: every timeExceedSession seconds mainLoop drops connections idle longer than their limit (default timeExceedSession)
 #endif

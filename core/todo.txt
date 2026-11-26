@@ -6,6 +6,7 @@
 
 
 // future plans
+1. - A. Wspólna pula w DbEnv (polecam). Na przykład ResultTuple results[N], tak jak buffors. Jest publiczna dla wszystkich, a zapytanie bierze wolny slot, a po odczytaniu wyniku go zwalnia. Twój pomysł "wspólne dla wszystkich" zostaje, a wyniki się nie mieszają.
 1. add visiblity on while for query usage and else and off when begin modified //
 2 . create mvcc system to upload more realiable test to be sure if it is a great ground for connection !
 3 . add recyling system to int32_t xid int ther futer add int64_t transaction

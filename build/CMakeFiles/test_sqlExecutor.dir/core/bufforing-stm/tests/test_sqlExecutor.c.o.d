@@ -80,6 +80,27 @@ CMakeFiles/test_sqlExecutor.dir/core/bufforing-stm/tests/test_sqlExecutor.c.o: \
  /home/stas/dev/QuakeDB3.0B/core/bufforing-stm/tests/../bufforing-stm/uthash.h \
  /home/stas/dev/QuakeDB3.0B/core/bufforing-stm/tests/../bufforing-stm/mvcc.h \
  /home/stas/dev/QuakeDB3.0B/core/bufforing-stm/tests/../bufforing-stm/../../memory-mgmt/memory-mgmt/config.h \
+ /home/stas/dev/QuakeDB3.0B/core/bufforing-stm/tests/../bufforing-stm/../../xid32Recycler/xid32Recycler.h \
+ /usr/include/fcntl.h /usr/include/x86_64-linux-gnu/bits/fcntl.h \
+ /usr/include/x86_64-linux-gnu/bits/fcntl-linux.h \
+ /usr/include/x86_64-linux-gnu/bits/stat.h \
+ /usr/include/x86_64-linux-gnu/bits/struct_stat.h \
+ /usr/include/x86_64-linux-gnu/sys/mman.h \
+ /usr/include/x86_64-linux-gnu/bits/mman.h \
+ /usr/include/x86_64-linux-gnu/bits/mman-map-flags-generic.h \
+ /usr/include/x86_64-linux-gnu/bits/mman-linux.h \
+ /usr/include/x86_64-linux-gnu/bits/mman-shared.h \
+ /usr/include/x86_64-linux-gnu/bits/mman_ext.h /usr/include/unistd.h \
+ /usr/include/x86_64-linux-gnu/bits/posix_opt.h \
+ /usr/include/x86_64-linux-gnu/bits/environments.h \
+ /usr/include/x86_64-linux-gnu/bits/confname.h \
+ /usr/include/x86_64-linux-gnu/bits/getopt_posix.h \
+ /usr/include/x86_64-linux-gnu/bits/getopt_core.h \
+ /usr/include/x86_64-linux-gnu/bits/unistd_ext.h \
+ /home/stas/dev/QuakeDB3.0B/core/memory-mgmt/memory-mgmt/log.h \
+ /home/stas/dev/QuakeDB3.0B/core/bufforing-stm/bufforing-stm/../../memory-mgmt/memory-mgmt/config.h \
+ /home/stas/dev/QuakeDB3.0B/core/bufforing-stm/bufforing-stm/../../indexes/indexes/flatMap.h \
+ /home/stas/dev/QuakeDB3.0B/core/bufforing-stm/bufforing-stm/../../indexes/indexes/../../memory-mgmt/memory-mgmt/file_manager_c.h \
  /home/stas/dev/QuakeDB3.0B/core/bufforing-stm/tests/../bufforing-stm/../../indexes/indexes/btreeFileOperation.h \
  /home/stas/dev/QuakeDB3.0B/core/memory-mgmt/memory-mgmt/types_converter.h \
  /home/stas/dev/QuakeDB3.0B/core/bufforing-stm/tests/../bufforing-stm/../../indexes/indexes/../../memory-mgmt/memory-mgmt/file_manager_c.h \
@@ -87,7 +108,6 @@ CMakeFiles/test_sqlExecutor.dir/core/bufforing-stm/tests/test_sqlExecutor.c.o: \
  /home/stas/dev/QuakeDB3.0B/core/bufforing-stm/tests/../bufforing-stm/../../indexes/indexes/../../bufforing-stm/bufforing-stm/uthash.h \
  /home/stas/dev/QuakeDB3.0B/core/bufforing-stm/tests/../bufforing-stm/../../indexes/indexes/../../memory-mgmt/memory-mgmt/config.h \
  /home/stas/dev/QuakeDB3.0B/core/bufforing-stm/tests/../bufforing-stm/../../indexes/indexes/flatMap.h \
- /home/stas/dev/QuakeDB3.0B/core/memory-mgmt/memory-mgmt/log.h \
  /home/stas/dev/QuakeDB3.0B/core/bufforing-stm/tests/../bufforing-stm/../../indexes/indexes/../../memory-mgmt/memory-mgmt/all_var.h \
  /home/stas/dev/QuakeDB3.0B/core/memory-mgmt/memory-mgmt/block8kb.h \
  /home/stas/dev/QuakeDB3.0B/core/bufforing-stm/tests/../bufforing-stm/transaction.h \

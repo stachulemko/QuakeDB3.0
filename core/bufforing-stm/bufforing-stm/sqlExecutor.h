@@ -25,6 +25,17 @@ typedef struct {
 } ResultTuple;
 
 /* =========================================================================
+ * Client session — SessionInfo is defined in connection-stm/connection-stm/quakeListener.h.
+ * Here it is only passed on as a pointer, so this header does not depend on the connection code.
+ * ========================================================================= */
+
+typedef struct SessionInfo SessionInfo;
+
+/* sends rows to the client of session s; set once by the server, NULL in tests */
+typedef void (*SendRowsFn)(SessionInfo *s, ResultTuple *rows);
+static SendRowsFn sql_sendRows = NULL;   // this will be set by the server to send rows to the client; NULL in tests
+
+/* =========================================================================
  * Operators (passed to evaluateAllVar)
  *   SQL_EQ  = 0   ( =  )
  *   SQL_NEQ = 1   ( != )
@@ -131,6 +142,9 @@ typedef struct {
 
     /* where the scan writes its rows — kept so a blocked scan can be resumed from the main loop */
     ResultTuple *result;
+
+    /* client that gets the rows (optional — NULL: ignored, at most RESULT_SPACE rows stay in result) */
+    SessionInfo *sessionInfo;
 
     /* nowTime() when the operation started waiting — used for the wait timeout */
     int64_t waitingSince;
@@ -654,6 +668,26 @@ static Action sql_resolveUpdateConflict(SqlExecutor *se, Tuple *root, int32_t ro
     }
 }
 
+/* sends the rows collected in result to the client (se->sessionInfo) and empties result */
+static void flushDataToUser(SqlExecutor *se, ResultTuple *result) {
+    if (se->sessionInfo == NULL || sql_sendRows == NULL || result->tuple_count == 0) return;
+    if (se->select) {      // only with select we cen send rown to user 
+        sql_sendRows(se->sessionInfo, result);
+        for (int j = 0; j < result->tuple_count; j++) free(result->tuples[j]);   // copies from sql_doSelect
+    }
+    /* not a SELECT (e.g. UPDATE): rows point into buffered blocks that may be evicted already — dropped, not sent */
+    result->tuple_count = 0;
+}
+
+/* result full: with a client the rows are sent and the scan goes on (1);
+ * without one the scan stops, like before (0) */
+static int8_t flushDataToUserIfResultTupleFull(SqlExecutor *se, ResultTuple *result) {
+    if (result->tuple_count < RESULT_SPACE) return 1;
+    if (se->sessionInfo == NULL || sql_sendRows == NULL) return 0;
+    flushDataToUser(se, result);
+    return 1;
+}
+
 /*
  * Scans tuples startIdx.. of one block. Returns ACTION_PROCEED when the block was scanned to the end;
  * on ACTION_WAIT / ACTION_ERROR_CONCURRENT_UPDATE the scan stopped at tuple se->posInBlock of block
@@ -664,7 +698,7 @@ static Action sql_scanBlock(Block8kb *block, int32_t startIdx, SqlExecutor *se, 
                             MVCCBuffor *mvccBuffor, int32_t *updated) {
     int32_t blockId = (int32_t)block->header.block_id;
     for (int i = startIdx; i < block->tuple_count; i++) {
-        if (result->tuple_count >= RESULT_SPACE) break;
+        if (!flushDataToUserIfResultTupleFull(se, result)) break;
 
         Tuple *t = &block->tuples[i];
 
@@ -742,6 +776,8 @@ static inline BtreeBlocksResult sql_resolveBlocks(SqlExecutor *se) {
  * Runs the query over all blocks. A fresh SqlExecutor (action == ACTION_PROCEED) starts from the
  * first block; one that returned ACTION_WAIT resumes at blockIdOfLastTransaction/posInBlock, so rows
  * processed before the wait are not processed twice. Rows go to `result` (also stored in se->result).
+ * With a client (se->sessionInfo and sql_sendRows set) they are sent every RESULT_SPACE rows and at the
+ * end of the scan, so result is empty afterwards; without one at most RESULT_SPACE rows stay in result.
  *
  * Returns (and stores in se->action):
  *   ACTION_PROCEED                 — scan finished, blockIdOfLastTransaction = posInBlock = -1
@@ -752,9 +788,16 @@ static inline BtreeBlocksResult sql_resolveBlocks(SqlExecutor *se) {
  */
 Action sql_fullScan(SqlExecutor *se, ResultTuple *result, Buffors *buffors,
                     FSMCache *c, FSMMapAll *fsmMapAll, MVCC *mvcc, MVCCBuffor *mvccBuffor) {
-    /* no transaction (SELECT without BEGIN): read with a snapshot of the newest xid */
+    if (se->transaction == NULL) {
+        LOG_ERROR("sql_fullScan: transaction is NULL\n");
+        se->action = ACTION_ERROR_NO_TRANSACTION;
+        return se->action;
+    }
+
+    /* no transaction (xid == TXN_NONE_XID, SELECT without BEGIN): read with a snapshot of the newest xid */
     Transaction snapshot;
-    int8_t ownSnapshot = (se->transaction == NULL);
+    Transaction *callerTxn = se->transaction;
+    int8_t ownSnapshot = (callerTxn->xid == TXN_NONE_XID);
     if (ownSnapshot) {
         if (se->update || mvcc == NULL) {
             LOG_ERROR("sql_fullScan: UPDATE needs a transaction\n");
@@ -821,11 +864,12 @@ Action sql_fullScan(SqlExecutor *se, ResultTuple *result, Buffors *buffors,
     if (action == ACTION_PROCEED) {
         se->blockIdOfLastTransaction = -1; /*to know when it ending*/
         se->posInBlock = -1;
+        flushDataToUser(se, result);       /* last, not full batch */
     } else if (action == ACTION_ERROR_CONCURRENT_UPDATE) {
         LOG_ERROR("could not serialize access due to concurrent update\n");
     }
     se->action = action;
-    if (ownSnapshot) se->transaction = NULL;   // snapshot is local, do not leave a dangling pointer
+    if (ownSnapshot) se->transaction = callerTxn;   // snapshot is local, do not leave a dangling pointer
     return action;
 }
 

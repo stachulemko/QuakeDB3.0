@@ -129,7 +129,8 @@ if(CMOCKA_LIBRARY)
                 core/vacuum/vacuum/vacuum.h
                 core/vacuum/vacuum/vacuum.c
                 core/xid32Recycler/xid32Recycler.c
-                core/xid32Recycler/xid32Recycler.h)
+                core/xid32Recycler/xid32Recycler.h
+                connection-stm/connection-stm/quakeListener.h)
         target_link_libraries(${TEST_NAME} ${CMOCKA_LIBRARY})
         target_compile_definitions(${TEST_NAME} PRIVATE LOG_LEVEL=0)
     endforeach()
@@ -147,6 +148,14 @@ if(CMOCKA_LIBRARY)
     )
     target_link_libraries(test_sqlExecutor_chain ${CMOCKA_LIBRARY})
     target_compile_definitions(test_sqlExecutor_chain PRIVATE LOG_LEVEL=0)
+
+    # sending rows to the client: SqlExecutor.sessionInfo + sql_sendRows
+    add_executable(test_sqlExecutor_session
+            ${CORE_SOURCES}
+            core/bufforing-stm/tests/test_sqlExecutor_session.c
+    )
+    target_link_libraries(test_sqlExecutor_session ${CMOCKA_LIBRARY})
+    target_compile_definitions(test_sqlExecutor_session PRIVATE LOG_LEVEL=0)
 
     # lost update: unit tests (conflict check, blocked table, main loop) and component tests
     # (real scans + mainLoop), each for Repeatable Read and Read Committed
