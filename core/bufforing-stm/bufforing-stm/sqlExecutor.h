@@ -14,6 +14,7 @@
 #include "../../vacuum/vacuum/bq.h"
 #include <stdlib.h>
 #include <string.h>
+#include <stddef.h>   // offsetof — SQL_EXECUTOR_QUERY_SIZE
 
 /* =========================================================================
  * ResultTuple — result of a SELECT query
@@ -92,6 +93,9 @@ typedef enum {
 
 
 typedef struct {
+    /* ============ the query — a new query clears this part (SQL_EXECUTOR_QUERY_SIZE) ============
+     * a new field of the query goes here, above fsmMapBtree — below it, it would stay from the previous query */
+
     /* SELECT */
     int8_t  select;
     int32_t selColumns[MAX_COLUMNS];
@@ -114,19 +118,12 @@ typedef struct {
 
     Transaction *transaction;
 
-    /* B-tree indexes (optional — NULL when there are no indexes) */
-    FSMMapBtree  *fsmMapBtree;
-    BtreeBuffors *btreeBuffors;
-
     // inset func
     int8_t insert;
     AllVar *val;
 
     // locked on transaction - in case of lost update or other anomalies
     int32_t xidOfBlockingTransaction;
-
-    /* vacuum queue (optional — NULL if none): UPDATE increments the root block's counter */
-    BqManager *bqMgr;
 
     /* blocks where the scan pruned dead versions — sql_fullScan updates their FSM entries */
     FSMTouchedBlocks *fsmTouched;
@@ -140,16 +137,29 @@ typedef struct {
      * resume later) or ACTION_ERROR_CONCURRENT_UPDATE (transaction must be aborted) */
     Action action;
 
-    /* where the scan writes its rows — kept so a blocked scan can be resumed from the main loop */
+    /* where the scan writes its rows — kept so a blocked scan can be resumed from the main loop.
+     * The server uses one for every query (dbEnv.result); with a client it is empty after every run */
     ResultTuple *result;
-
-    /* client that gets the rows (optional — NULL: ignored, at most RESULT_SPACE rows stay in result) */
-    SessionInfo *sessionInfo;
 
     /* nowTime() when the operation started waiting — used for the wait timeout */
     int64_t waitingSince;
 
+    /* ============ the session — set once with the session (dbCreateQuery), kept between its queries ============ */
+
+    /* B-tree indexes (optional — NULL when there are no indexes) */
+    FSMMapBtree  *fsmMapBtree;
+    BtreeBuffors *btreeBuffors;
+
+    /* vacuum queue (optional — NULL if none): UPDATE increments the root block's counter */
+    BqManager *bqMgr;
+
+    /* client that gets the rows (optional — NULL: ignored, at most RESULT_SPACE rows stay in result) */
+    SessionInfo *sessionInfo;
+
 } SqlExecutor;
+
+/* bytes of the query part of SqlExecutor — a new query clears only them (memset), the session part stays */
+#define SQL_EXECUTOR_QUERY_SIZE offsetof(SqlExecutor, fsmMapBtree)
 
 
 /*
@@ -170,6 +180,24 @@ int8_t addToTabOfBlockedTransaction(SqlExecutor* se,TabOfBlockedTransaction *tab
         }
     }
     return -1;
+}
+
+// removes se from the table, so mainLoop_tick does not resume it (e.g. its client disconnected)
+void removeFromTabOfBlockedTransaction(SqlExecutor *se, TabOfBlockedTransaction *tab) {
+    for (int i = 0; i < mvccBufforSize; i++) {
+        if (tab->operation[i] == se) tab->operation[i] = NULL;
+    }
+}
+
+// empties se->result — the ResultTuple itself stays (dbEnv.result is not allocated):
+// SELECT rows are copies (sql_doSelect) and are freed, other rows point into the buffors
+static inline void sql_clearResult(SqlExecutor *se) {
+    ResultTuple *r = se->result;
+    if (r == NULL) return;
+    if (se->select) {
+        for (int i = 0; i < r->tuple_count; i++) free(r->tuples[i]);
+    }
+    r->tuple_count = 0;
 }
 
 /*
@@ -776,8 +804,10 @@ static inline BtreeBlocksResult sql_resolveBlocks(SqlExecutor *se) {
  * Runs the query over all blocks. A fresh SqlExecutor (action == ACTION_PROCEED) starts from the
  * first block; one that returned ACTION_WAIT resumes at blockIdOfLastTransaction/posInBlock, so rows
  * processed before the wait are not processed twice. Rows go to `result` (also stored in se->result).
- * With a client (se->sessionInfo and sql_sendRows set) they are sent every RESULT_SPACE rows and at the
- * end of the scan, so result is empty afterwards; without one at most RESULT_SPACE rows stay in result.
+ * With a client (se->sessionInfo and sql_sendRows set) they are sent every RESULT_SPACE rows, when the
+ * scan waits and at the end of the scan; on an error they are dropped — so result is empty after every
+ * run and the next query can use the same one (dbEnv.result). Without a client at most RESULT_SPACE rows
+ * stay in result.
  *
  * Returns (and stores in se->action):
  *   ACTION_PROCEED                 — scan finished, blockIdOfLastTransaction = posInBlock = -1
@@ -865,8 +895,12 @@ Action sql_fullScan(SqlExecutor *se, ResultTuple *result, Buffors *buffors,
         se->blockIdOfLastTransaction = -1; /*to know when it ending*/
         se->posInBlock = -1;
         flushDataToUser(se, result);       /* last, not full batch */
+    } else if (action == ACTION_WAIT) {
+        flushDataToUser(se, result);       /* result is shared (dbEnv.result) — other queries run while this one waits */
     } else if (action == ACTION_ERROR_CONCURRENT_UPDATE) {
         LOG_ERROR("could not serialize access due to concurrent update\n");
+        /* the transaction is aborted — its rows are not sent; with a client result must be empty for the next query */
+        if (se->sessionInfo != NULL && sql_sendRows != NULL) sql_clearResult(se);
     }
     se->action = action;
     if (ownSnapshot) se->transaction = callerTxn;   // snapshot is local, do not leave a dangling pointer

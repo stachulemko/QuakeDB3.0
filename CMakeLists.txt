@@ -9,6 +9,12 @@ set(CMAKE_C_STANDARD 11)
 include_directories(core/bufforing-stm/bufforing-stm)
 include_directories(core/memory-mgmt/memory-mgmt)
 
+# Directories of the table and index files (config.h), taken from where the repo is now
+add_compile_definitions(
+        DATA_TABLE_PATH="${CMAKE_CURRENT_SOURCE_DIR}/core/data"
+        INDEX_TABLE_PATH="${CMAKE_CURRENT_SOURCE_DIR}/core/indexes"
+)
+
 # Shared library sources (no main)
 set(CORE_SOURCES
         core/bufforing-stm/bufforing-stm/dataBuffor.c

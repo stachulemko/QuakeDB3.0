@@ -18,7 +18,7 @@
 #define ISOLATION_REPEATABLE_READ 1
 #define ISOLATION_READ_COMMITTED  2
 
-
+#define TXN_NONE ((Transaction){ .xid = TXN_NONE_XID })
 #define TXN_NONE_XID (-1)
 
 typedef struct {

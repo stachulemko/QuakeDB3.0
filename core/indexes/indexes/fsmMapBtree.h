@@ -10,6 +10,7 @@
 #include <stdlib.h>
 #include "../../bufforing-stm/bufforing-stm/uthash.h"
 #include "../../memory-mgmt/memory-mgmt/config.h"
+#include "../../memory-mgmt/memory-mgmt/log.h"
 #include "flatMap.h"
 
 // Gap table of one column: a buffered flatMap64 in INDEX_TABLE_PATH/<tableId>.<columnIndex>.gap.bin
@@ -84,7 +85,10 @@ static inline void fsm_btree_init_gap_table(BtreeColumnIndex *col, int32_t table
     char path[512];
     fsm_btree_gap_file_path(path, sizeof(path), tableId, columnIndex);
     remove(path);
-    flatmap64_init(&col->gapTable, GAP_TABLE_POOL_SIZE, GAP_TABLE_PAGES, path);
+    if (flatmap64_init(&col->gapTable, GAP_TABLE_POOL_SIZE, GAP_TABLE_PAGES, path) != 0) {
+        // the column works without gaps (buffors == NULL), the freed space is just not reused
+        LOG_ERROR("fsm_btree_init_gap_table: cannot create %s\n", path);
+    }
     col->gapCount = 0;
 }
 

@@ -18,9 +18,16 @@
 
 #define BLOCK_USABLE_SIZE  (BLOCK_SIZE - BLOCK_FREE_SPACE)
 
-#define DATA_TABLE_PATH "/home/stas/dev/QuakeDB3.0B/core/data"
+/* Directories of the table and index files. CMakeLists.txt sets them to <repo>/core/data and
+ * <repo>/core/indexes, so moving or renaming the repo does not break them.
+ * The defaults below are only for builds without CMake (relative to the working directory). */
+#ifndef DATA_TABLE_PATH
+#define DATA_TABLE_PATH "core/data"
+#endif
 
-#define INDEX_TABLE_PATH "/home/stas/dev/QuakeDB3.0B/core/indexes"
+#ifndef INDEX_TABLE_PATH
+#define INDEX_TABLE_PATH "core/indexes"
+#endif
 
 #ifndef VIEW_MODE
 #define VIEW_MODE 1    // 1 - Repeatable Read , 2 - Read Committed

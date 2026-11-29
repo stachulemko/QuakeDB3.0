@@ -40,6 +40,11 @@ typedef struct {
 
     // ------------- main loop (blocked operations) -------------
     MainLoop mainLoop;
+
+    // ------------- rows of a query -------------
+    // one for every query (dbRun): the main loop runs one query at a time and with a client
+    // sql_fullScan leaves it empty after every run (rows sent at the end and when the query waits)
+    ResultTuple result;
 } DbEnv;
 
 // returns 0 on success, -1 when something could not be set up
@@ -99,10 +104,9 @@ static inline void dbEnvFree(DbEnv *env) {
 
 
 /*
- * Global environment — the functions below take every cache from here, so they need no cache parameters.
- *   dbInit();  dbAddTable(20);
- *   Transaction t = dbBegin();  ...  dbCommit(&t);
- *   dbFree();
+ * Global environment — dbInit / dbFree below and the functions in dbApi.h (dbBegin, dbSelect, dbAddTuple, ...)
+ * take every cache from here, so they need no cache parameters. The query and the transaction are the
+ * client's (ClientInfo in quakeListener.h) and are passed to them.
  */
 static DbEnv dbEnv;
 

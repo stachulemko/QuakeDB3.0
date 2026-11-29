@@ -285,8 +285,11 @@ static inline FlatMapBuffor* flatmap_evict(FlatMapBuffered *fm, int32_t pageId) 
     }
 }
 
-// Main function: get page from pool (getExisting → loadIfSpace → evict)
+// Main function: get page from pool (getExisting → loadIfSpace → evict).
+// NULL when the map has no pool (flatmap_init failed, e.g. the file could not be created).
 static inline FlatMapBuffor* flatmap_get_page(FlatMapBuffered *fm, int32_t pageId) {
+    if (fm->buffors == NULL) return NULL;
+
     FlatMapBuffor *buf = flatmap_get_existing(fm, pageId);
     if (buf != NULL) return buf;
 
@@ -637,7 +640,10 @@ static inline FlatMapBuffor64* flatmap64_evict(FlatMapBuffered64 *fm, int32_t pa
 
 // Main function: get page from pool (getExisting → loadIfSpace → evict).
 // The page comes back pinned — set pinCount = 0 when done with it.
+// NULL when the map has no pool (flatmap64_init failed, e.g. the file could not be created).
 static inline FlatMapBuffor64* flatmap64_get_page(FlatMapBuffered64 *fm, int32_t pageId) {
+    if (fm->buffors == NULL) return NULL;
+
     FlatMapBuffor64 *buf = flatmap64_get_existing(fm, pageId);
     if (buf != NULL) return buf;
 

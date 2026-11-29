@@ -400,7 +400,7 @@ static void test_session_update_updatesAllRows(void **state) {
     env_teardown(&env);
 }
 
-/* UPDATE that waits in the middle: full batches before the wait are flushed, the resumed scan
+/* UPDATE that waits in the middle: the rows before the wait are flushed (result is empty while it waits), the resumed scan
  * goes past RESULT_SPACE rows and every row is updated exactly once */
 static void test_session_updateWaitsAndResumes_updatesAllRows(void **state) {
     (void)state;
@@ -419,7 +419,7 @@ static void test_session_updateWaitsAndResumes_updatesAllRows(void **state) {
     /* UPDATE ... SET b = 200 WHERE id >= 1 — waits for a at row 13 */
     assert_int_equal(env_update(&env, &qb, &b, COL_ID, SQL_GE, 1, COL_B, 200, &s), ACTION_WAIT);
     assert_int_equal(qb.se.posInBlock, 12);
-    assert_int_equal(qb.result.tuple_count, 12 % RESULT_SPACE);   /* rows 1..12 done, full results flushed */
+    assert_int_equal(qb.result.tuple_count, 0);   /* rows 1..12 done — full batches and the rest flushed at the wait */
 
     abortTransaction(&env.mvcc, &a);
     assert_int_equal(mainLoop_tick(&env.ml), 0);
