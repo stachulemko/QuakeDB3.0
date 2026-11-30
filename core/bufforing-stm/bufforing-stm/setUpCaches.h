@@ -105,8 +105,9 @@ static inline void dbEnvFree(DbEnv *env) {
 
 /*
  * Global environment — dbInit / dbFree below and the functions in dbApi.h (dbBegin, dbSelect, dbAddTuple, ...)
- * take every cache from here, so they need no cache parameters. The query and the transaction are the
- * client's (ClientInfo in quakeListener.h) and are passed to them.
+ * take every cache from here, so they need no cache parameters. The transaction is the client's
+ * (ClientInfo in quakeListener.h) and is passed to them; the query is the operation's (OperationInfo),
+ * set in CurrentSqlExecutor (dbApi.h).
  */
 static DbEnv dbEnv;
 

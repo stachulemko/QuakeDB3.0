@@ -18,7 +18,7 @@
  *              (char[2][MAX_COL_NAME_LEN]){{"id"}, {"name"}});
  *
  *   Transaction txn = TXN_NONE;
- *   CurrentSqlExecutor = dbCreateQuery(NULL);       // the server: client->query = dbCreateQuery(session)
+ *   CurrentSqlExecutor = dbCreateQuery(NULL);       // the server: the query of the operation (OperationInfo)
  *
  *   dbBegin(&txn);
  *   dbAddTuple(&txn, 20, (AllVar[]){all_var_from_int32(1), all_var_from_string("Alice")}, 2, (int8_t[]){0, 0}, 2);
@@ -34,10 +34,10 @@
  */
 
 /*
- * The query the db* functions below work on — the user does not give it. Every session has its own
- * (ClientInfo.query, created once with the session by dbCreateQuery); before running a client's operations the server
- * sets CurrentSqlExecutor = client->query — one client at a time. It must be set before dbSelect /
- * dbFrom / ... — they do not create it.
+ * The query the db* functions below work on — the user does not give it. Every operation has its own
+ * (OperationInfo in quakeListener.h, created by dbCreateQuery); before running an operation the server
+ * sets CurrentSqlExecutor to its query — one operation at a time. It must be set before dbSelect /
+ * dbFrom / ... — they do not create it. The client keeps only its transaction (ClientInfo.txn).
  * static like dbEnv: a non-static variable defined in a header is a multiple-definition link error
  * as soon as two .c files include it.
  */
@@ -57,8 +57,8 @@ static inline SqlExecutor *dbQuery(void) {
 }
 
 /*
- * The session's query (ClientInfo.query) — the server calls it once, when the client connects; the session
- * part of SqlExecutor is set here and kept by every later query. s: the client that gets the rows
+ * A new query (the server: one for every operation, OperationInfo); the session part of SqlExecutor is
+ * set here and kept by every later query of this SqlExecutor. s: the client that gets the rows
  * (NULL — rows stay in result). Returns NULL when out of memory.
  */
 static inline SqlExecutor *dbCreateQuery(SessionInfo *s) {
@@ -137,7 +137,7 @@ static inline Action dbRun(void) {
 }
 
 // frees CurrentSqlExecutor with its rows and sets it to NULL — set it again before the next dbSelect / dbFrom / ...
-// (a session's query is freed by freeClient in quakeListener.h)
+// (the server: when the operation's query finished — not while it waits (ACTION_WAIT): mainLoop_tick resumes it)
 static inline void dbQueryFree(void) {
     if (CurrentSqlExecutor == NULL) return;
     removeFromTabOfBlockedTransaction(CurrentSqlExecutor, &dbEnv.mainLoop.blocked);   // mainLoop_tick must not resume freed memory

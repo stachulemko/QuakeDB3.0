@@ -14,7 +14,6 @@
 
 
 typedef struct {
-    SqlExecutor *query;  // the client's query; NULL when it has none; query->action == ACTION_WAIT -> blocked
     Transaction txn;     // TXN_NONE until BEGIN (set in connectUser) — C has no default values in a struct
     uint32_t ipAdress;
     double start;        // kiedy zaczęła się transakcja
@@ -106,17 +105,20 @@ void removeClientOperations(operationQueue *queue, ClientInfo *c) {
 /*
  * Frees a client that left (timeout or disconnect). Before free(c):
  *   - its operations leave the queue, not run — the loop would use the freed c through op->client
- *   - its query leaves the blocked table — mainLoop_tick would resume it into freed memory
+ *   - its waiting queries leave the blocked table — mainLoop_tick would resume them with the freed
+ *     c->txn (a query of the client runs in it: dbFrom(&c->txn, ...)); the query itself belongs to
+ *     its operation (OperationInfo) and is not freed here
  *   - a running transaction is rolled back — otherwise it stays TXN_ACTIVE forever: its rows block
  *     other clients' UPDATEs and getOldestXid keeps it, so vacuum stops removing anything newer
  * Uses dbEnv (setUpCaches.h) — the server runs dbEnv.mainLoop.
  */
 void freeClient(operationQueue *queue, ClientInfo *c) {
     removeClientOperations(queue, c);
-    if (c->query != NULL) {
-        removeFromTabOfBlockedTransaction(c->query, &dbEnv.mainLoop.blocked);
-        // no rows to free: they are in dbEnv.result, shared by every query and empty after every run with a client
-        free(c->query);
+    TabOfBlockedTransaction *blocked = &dbEnv.mainLoop.blocked;
+    for (int i = 0; i < mvccBufforSize; i++) {
+        if (blocked->operation[i] != NULL && blocked->operation[i]->transaction == &c->txn) {
+            blocked->operation[i] = NULL;
+        }
     }
     // only a running one — a transaction that already committed must stay committed
     if (c->txn.xid != TXN_NONE_XID &&
@@ -160,7 +162,6 @@ void connectUser(operationQueue* queue,Allvar login ,Allvar password,AllVar *ema
             }
             if (freeClientSpace != NULL) {
                 freeClientSpace->ipAdress = ipAdress;
-                freeClientSpace->query = NULL;       // freeClient frees it — must not be garbage from malloc
                 freeClientSpace->txn = TXN_NONE;     // no transaction until BEGIN
                 queue->accounts[i].currentLyConnectedUsers[i] = freeClientSpace;
                 LOG_DEBUG("User, %s, connected", queue->accounts[i].login);
