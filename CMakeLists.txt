@@ -47,6 +47,26 @@ add_executable(QuakeDB3_0
         core/memory-mgmt/memory-mgmt/timeFunction.c
 )
 
+# Terminal client: compiles every typed line with libtcc (sudo apt install libtcc-dev tcc) — built only when found
+find_library(TCC_LIBRARY tcc)
+find_path(TCC_INCLUDE_DIR libtcc.h)
+if(TCC_LIBRARY AND TCC_INCLUDE_DIR)
+    add_executable(quakeClient
+            connection-stm/connection-stm/quakeClient.c
+            core/memory-mgmt/memory-mgmt/all_var.c
+            core/memory-mgmt/memory-mgmt/types_converter.c
+    )
+    target_include_directories(quakeClient PRIVATE ${TCC_INCLUDE_DIR})
+    target_link_libraries(quakeClient ${TCC_LIBRARY} ${CMAKE_DL_LIBS})
+    # the typed lines include quakeClient.h at run time — libtcc looks for it here
+    target_compile_definitions(quakeClient PRIVATE
+            QUAKE_CLIENT_DIR="${CMAKE_CURRENT_SOURCE_DIR}/connection-stm/connection-stm")
+    # only when tcc is not installed in the system: the directory with its libtcc1.a and include/
+    if(TCC_LIB_PATH)
+        target_compile_definitions(quakeClient PRIVATE QUAKE_TCC_LIB_PATH="${TCC_LIB_PATH}")
+    endif()
+endif()
+
 # Find cmocka
 find_library(CMOCKA_LIBRARY cmocka)
 
