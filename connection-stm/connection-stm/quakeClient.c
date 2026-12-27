@@ -30,7 +30,7 @@ static int8_t   msgHasFrom;   // dbFrom was called — tableId 0 is a valid tabl
 static int8_t   msgBroken;    // a part of the query was wrong — dbRun drops the whole query
 
 /* ---------------------------------- sending ---------------------------------- */
-
+-
 static void printValue(const AllVar *v) {
     switch (v->type) {
         case ID_INT32:  printf("%d", v->val.i32);                break;

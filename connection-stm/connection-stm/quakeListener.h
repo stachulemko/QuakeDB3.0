@@ -24,6 +24,7 @@ typedef struct {
     AllVar *login;
     AllVar *password;
     AllVar *email;
+    int32_t permissionLevel;
     ClientInfo *currentLyConnectedUsers[numberOfConnectedClients]; // change for dict ?
     int32_t numberOfConnectedClientsC;
 }accountInfo;

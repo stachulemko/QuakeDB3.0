@@ -1,1 +1,35 @@
-1 . add in the future own number for errors
+1. Is quakeProtocol to send operation is safe?(not manipulate in open function to compile the open file w functions to not bruteforce any other functions)
+
+
+
+Dla prawdziwego użytkownika (Jana) ten cały proces dzieje się całkowicie w tle i w ułamku sekundy – wygląda to tak samo, jak normalne logowanie do bazy.
+
+Oto jak wygląda ta sama rozmowa po stronie komputera Jana:
+
+Komputer Jana (klient bazy, np. psql, DBeaver czy aplikacja): „Cześć bazo, oto certyfikat Jana (user.crt). Wpuść mnie.”
+Baza: „OK, widzę pieczątkę mojego administratora. Ale nie wierzę na słowo, że jesteś Janem. Oto losowa liczba 948271... (wygenerowana właśnie teraz). Podpisz ją kluczem prywatnym pasującym do klucza publicznego z tego certyfikatu.”
+Komputer Jana (w tle): Przekazuje liczbę 948271... do układu TPM na płycie głównej (przez interfejs PKCS#11 / tpm2-openssl).
+Jeśli ustawiłeś PIN do TPM-u: na ekranie wyskakuje okienko z prośbą o wpisanie PIN-u.
+Jeśli nie ma PIN-u (logowanie ma być automatyczne dla maszyny): TPM robi to po cichu, bez żadnego okienka.
+Układ TPM (w środku chipa): Bierze liczbę 948271..., podpisuje ją swoim kluczem prywatnym (który nigdy nie wychodzi na zewnątrz) i zwraca do klienta bazy sam wynik podpisu (np. a8f3e2...).
+Komputer Jana: Wysyła ten podpis do bazy danych.
+Baza: Bierze klucz publiczny z user.crt, sprawdza, czy podpis a8f3e2... faktycznie powstał z liczby 948271... przy użyciu pasującego klucza prywatnego. Zgadza się → wpuszcza Jana do bazy.
+
+
+Nie może, dokładnie z tego samego powodu co w przypadku nazwy użytkownika – klucz publiczny jest częścią tych danych, które podpisał administrator (CA).
+
+Podpis administratora na dole pliku user.crt obejmuje całą zawartość certyfikatu naraz:
+
+nazwę użytkownika (jan.kowalski),
+datę ważności,
+klucz publiczny użytkownika.
+
+Gdyby użytkownik podmienił w pliku user.crt klucz publiczny ze służbowego TPM-u na klucz publiczny ze swojego prywatnego komputera:
+
+Przesyła taki podmieniony user.crt do bazy.
+Baza liczy skrót (sumę kontrolną) z całego przysłanego certyfikatu – w tym z tego nowego, podmienionego klucza publicznego.
+Porównuje ten skrót z podpisem administratora (CA) na dole pliku.
+Wynik się nie zgadza – bo podpis CA został wygenerowany dla starego klucza publicznego, a nie dla nowego.
+Baza natychmiast zrywa połączenie z błędem weryfikacji certyfikatu.
+
+Żeby włożyć do certyfikatu swój prywatny klucz publiczny i żeby baza go zaakceptowała, użytkownik musiałby wygenerować na dole pliku nowy podpis CA – a do tego potrzebuje klucza prywatnego administratora, którego nie ma.

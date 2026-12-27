@@ -51,6 +51,7 @@ typedef struct {
             int32_t bitMapCount;
             int8_t  bitMap[MAX_COLUMNS];           // bit_map of dbAddTuple
         } tuple;
+
     };
 } QueryMsg;
 
