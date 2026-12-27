@@ -55,4 +55,10 @@ typedef struct {
     };
 } QueryMsg;
 
+
+typedef struct{
+    char *login;
+    char *password;
+}logInData;
+
 #endif //QUAKEDB3_0_QUAKEPROTOCOL_H

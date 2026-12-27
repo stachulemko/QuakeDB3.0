@@ -21,9 +21,9 @@ typedef struct {
 } ClientInfo;
 
 typedef struct {
-    AllVar *login;
-    AllVar *password;
-    AllVar *email;
+    char *login;
+    char *password;  // therre need to be a hash of the password
+    char *email;
     int32_t permissionLevel;
     ClientInfo *currentLyConnectedUsers[numberOfConnectedClients]; // change for dict ?
     int32_t numberOfConnectedClientsC;
@@ -129,16 +129,13 @@ void freeClient(operationQueue *queue, ClientInfo *c) {
     free(c);
 }
 
-void createNewAccount(operationQueue *queue, AllVar login, AllVar password, AllVar email) {
+void createNewAccount(operationQueue *queue, char* login, char* password, char* email) {
     for (int i=0;i<numberOfAccounts;i++) {
         if (queue->accounts[i] == NULL) {
             accountInfo *newAccount = (accountInfo *)calloc(1, sizeof(accountInfo));   // currentLyConnectedUsers all NULL
-            newAccount->login = (AllVar *)malloc(sizeof(AllVar));
-            newAccount->password = (AllVar *)malloc(sizeof(AllVar));
-            newAccount->email = (AllVar *)malloc(sizeof(AllVar));
-            *(newAccount->login) = login;
-            *(newAccount->password) = password;
-            *(newAccount->email) = email;
+            newAccount->login = sha256_hash(login);
+            newAccount->password = sha256_hash(password);
+            newAccount->email = email;
             queue->accounts[i] = newAccount;
             queue->numberOfAccountsC++;
             LOG_DEBUG("New account created: %s", login);
@@ -147,9 +144,9 @@ void createNewAccount(operationQueue *queue, AllVar login, AllVar password, AllV
     }
     LOG_DEBUG("No space for new account");
 }
-void connectUser(operationQueue* queue,Allvar login ,Allvar password,AllVar *email, uint32_t ipAdress) {
-    for (int i=0;i<numberOfConnectedClients;i++) {
-        if (queue->accounts[i].login == login && queue->accounts[i].password == password) {
+void connectUser(operationQueue* queue, char* login, char* password, char* email, uint32_t ipAdress) {
+    for (int i=0;i<numberOfAccounts;i++) {
+        if (queue->accounts[i].login == sha256_hash(login) && queue->accounts[i].password == sha256_hash(password)) {
             ClientInfo *freeClientSpace = NULL;
             for (int j = 0; j < numberOfConnectedClients; j++) {
                 if (queue->accounts[i].currentLyConnectedUsers[j] == NULL) {

@@ -24,7 +24,8 @@
 
 #include <stdint.h>
 #include "../../core/memory-mgmt/memory-mgmt/all_var.h"   // AllVar, all_var_from_int32 / _int64 / _string
-
+#include "../../core/memory-mgmt/memory-mgmt/log.h"   // LOG
+#include "cryptography/hash.h"
 /* WHERE operators — the same values as in sqlExecutor.h */
 #ifndef SQL_EQ
 #define SQL_EQ  0
@@ -49,5 +50,7 @@ void dbFrom(int32_t tableId);
 
 // sends the query; 0, -1 when it is not sent (no FROM, no SELECT / UPDATE, or a wrong part)
 int8_t dbRun(void);
+
+void logIn(char *login, char *password);   // sends the login data to the server; 0, -1 when it is not sent
 
 #endif //QUAKEDB3_0_QUAKECLIENT_H

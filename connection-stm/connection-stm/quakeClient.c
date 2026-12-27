@@ -199,6 +199,14 @@ typedef void (*QuakeLine)(void);
  * then it does not run and nothing is sent. *state: tcc_delete it after the line ran.
  * Values (e.g. count > MAX_COLUMNS) the compiler cannot see — the db* functions above check them.
  */
+
+
+
+void sendlogInData(logInData &data){
+    /* Send the login data to the server */
+}
+
+
 static QuakeLine checkLine(const char *line, TCCState **state) {
     char source[QUAKE_LINE_MAX + 128];
     snprintf(source, sizeof source,
@@ -226,6 +234,17 @@ static QuakeLine checkLine(const char *line, TCCState **state) {
     return (QuakeLine)tcc_get_symbol(s, "quakeLine");
 }
 
+void logIn(char *login, char *password){
+    if(login == NULL || password == NULL){
+        LOG_ERROR("logIn: login and password cannot be NULL\n");
+        return;
+    }
+    logInData data;
+    data.login = login;
+    data.password = password;
+}
+
+/*
 int main(void) {
     char line[QUAKE_LINE_MAX];
     printf("quakeClient — type C calls of quakeClient.h (dbSelect, dbFrom, ...), Ctrl+D ends\n");
@@ -246,3 +265,5 @@ int main(void) {
     printf("\n");
     return 0;
 }
+    */
+
